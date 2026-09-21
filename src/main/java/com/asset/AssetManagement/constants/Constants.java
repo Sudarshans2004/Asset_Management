@@ -42,6 +42,6 @@ public class Constants {
     public static final String EXPIRE_BEFORE_PURCHASE = "Expiry date cannot be before purchase date";
     public static final String PURCHASE_IN_FUTURE = "Purchase date cannot be in future";
     public static final String MANUFACTURE_IN_FUTURE = "Manufacture date cannot be in future";
-
+    public static final int SKIP_LIMIT = 10;
 
 }
