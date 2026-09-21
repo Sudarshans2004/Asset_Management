@@ -8,6 +8,7 @@ import com.asset.AssetManagement.enums.AssetType;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecutionListener;
+import org.springframework.batch.core.SkipListener;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -85,12 +86,17 @@ public class AssetBatchConfig {
                           PlatformTransactionManager transactionManager,
                           FlatFileItemReader<AssetCsvDto> reader,
                           ItemProcessor<AssetCsvDto, Asset> processor,
-                          ItemWriter<Asset> writer) {
+                          ItemWriter<Asset> writer,
+                          SkipListener<AssetCsvDto, Asset> assetSkipListener) {
         return new StepBuilder(Constants.ASSET_STEP, jobRepository)
                 .<AssetCsvDto, Asset>chunk(Constants.CHUNK_SIZE, transactionManager)
                 .reader(reader)
                 .processor(processor)
                 .writer(writer)
+                .faultTolerant()
+                .skip(Exception.class)
+                .skipLimit(Constants.SKIP_LIMIT)
+                .listener(assetSkipListener)
                 .build();
     }
 
@@ -100,5 +106,24 @@ public class AssetBatchConfig {
                 .listener(listener)
                 .start(assetStep)
                 .build();
+    }
+    @Bean
+    public SkipListener<AssetCsvDto, Asset> assetSkipListener() {
+        return new SkipListener<>() {
+            @Override
+            public void onSkipInRead(Throwable t) {
+                System.err.println("SKIPPED (read error): " + t.getMessage());
+            }
+
+            @Override
+            public void onSkipInProcess(AssetCsvDto item, Throwable t) {
+                System.err.println("SKIPPED (process error) — item: " + item + " | reason: " + t.getMessage());
+            }
+
+            @Override
+            public void onSkipInWrite(Asset item, Throwable t) {
+                System.err.println("SKIPPED (write error) — item: " + item + " | reason: " + t.getMessage());
+            }
+        };
     }
 }
