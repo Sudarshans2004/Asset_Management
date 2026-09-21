@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.FileOutputStream;
+import org.springframework.http.MediaType;
 
 @RestController
 @RequestMapping("/asset")
@@ -86,7 +87,7 @@ public class AssetController {
         return ResponseEntity.ok(assetService.assignAsset(assetId, requestDto.getEmployeeId()));
     }
 
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload CSV file and run batch job to process assets")
     public ResponseEntity<String> uploadCsvAndRunBatch(@RequestParam(Constants.FILE_PARAM) MultipartFile file) throws Exception {
         if (file.isEmpty()) {
